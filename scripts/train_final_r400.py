@@ -1,8 +1,3 @@
-"""Final R400 refit and CSV, with temporal OOF selectors and no Kaggle writes.
-
-Run once into a NEW output directory. CUDA is required except for --smoke.
-All source files remain immutable; derived train.csv is the multiset merge.
-"""
 import os
 for key in ['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS']:
     os.environ.setdefault(key, '2')
@@ -14,7 +9,6 @@ import shutil
 import sys
 import time
 import traceback
-import zipfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -26,8 +20,7 @@ from recsys import nightly as n
 from recsys.data import (INPUTS, load_events, merge_histories, sha256,
                          top_indices, validate_submission, write_json)
 from recsys.cascade import TREE_FEATURES, shortlist_positions, natural_training_selection
-from run_ranker_hypotheses import BASE, EXTRA
-from run_ranker_cascade import CascadeStage
+from recsys.stages import BASE, EXTRA, CascadeStage
 
 
 def build_short_matrix(stages, path, config, deadline):
@@ -96,8 +89,7 @@ def main():
         cfg['sasrec'].update(dimension=16, blocks=1, max_length=16, batch_size=4)
     torch.set_num_threads(cfg['threads'])
     report = dict(status='preparing', smoke=args.smoke, device=device, recipe='R400_seed42',
-                  trees=trees, epochs=epochs, kaggle_submitted=False,
-                  local_score=None, public_score=None, private_score=None,
+                  trees=trees, epochs=epochs,
                   started_moscow=n.now())
     def save(phase):
         report.update(status=phase, elapsed_seconds=time.monotonic()-start)
@@ -119,7 +111,6 @@ def main():
             expected=copy.deepcopy(cfg);expected['data_sha256']=old_cfg['data_sha256']
             assert old_cfg==expected, 'Resume configuration mismatch'
             # Copy, do not hard-link mutable checkpoints or constructor outputs.
-            # Existing cancelled-run artifacts remain unchanged.
             imported={}
             for name in ['cache','oof']:
                 source=args.resume_from/name
@@ -150,13 +141,7 @@ def main():
             cuts.append(cuts[-1]+cfg['horizon'])
         report['ranker_train_cutoffs'] = cuts
         report['ranker_label_max'] = cuts[-1]+cfg['horizon']
-        report['ranker_tail_note'] = 'Only completed temporal label windows; upstream final fit uses every observed event'
         write_json(args.out/'config.json', cfg)
-        with zipfile.ZipFile(args.out/'code_snapshot.zip', 'x', zipfile.ZIP_DEFLATED) as z:
-            files = [Path(__file__), ROOT/'scripts/run_ranker_hypotheses.py',
-                     ROOT/'scripts/run_ranker_cascade.py', ROOT/'configs/ranker_night.json']
-            files += list((ROOT/'src/recsys').glob('*.py'))
-            for path in files: z.write(path, path.relative_to(ROOT))
         del train, test, merged; gc.collect()
         cache = {}
         def stage(cutoff):

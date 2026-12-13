@@ -1,1 +1,1 @@
-"""Reproducible, time-safe next-like recommendation pipeline."""
+"""Next-track recommendation."""
