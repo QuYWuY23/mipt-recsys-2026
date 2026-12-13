@@ -1,0 +1,12 @@
+numpy<2.3
+pandas<3
+scipy
+pyarrow
+implicit
+catboost
+torch
+threadpoolctl
+psutil
+tzdata
+lightgbm
+xgboost

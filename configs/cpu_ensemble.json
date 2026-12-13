@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "threads": 4,
+  "batch_size": 96,
+  "budget_seconds": 5400,
+  "horizon": 604800,
+  "min_history": 2,
+  "ranker_train_cutoffs": [12042000, 12646800],
+  "tune_cutoff": 13251600,
+  "confirm_cutoff": 13856400,
+  "retrieval_depth": 1000,
+  "graph_neighbors": 128,
+  "graph_block_size": 256,
+  "knn_exponents": [0.5, 0.75],
+  "context_lengths": [5, 20, 0],
+  "als": {"factors": 32, "iterations": 20, "regularization": 0.1, "alpha": 20.0},
+  "ranker": {"iterations": 200, "num_leaves": 31, "learning_rate": 0.05, "train_negatives": 64, "candidate_sizes": [200, 500, 1000]},
+  "sasrec": {"enabled": false, "reason": "Local torch is CPU-only; train with scripts/run_sasrec.py on a GPU host."}
+}

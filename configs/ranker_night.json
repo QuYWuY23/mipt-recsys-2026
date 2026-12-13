@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "threads": 2,
+  "k": 4000,
+  "horizon": 604800,
+  "min_history": 2,
+  "train_cutoffs": [12042000, 12646800],
+  "tune_cutoff": 13251600,
+  "confirm_cutoff": 13856400,
+  "budget_seconds": 28800,
+  "prepare_seconds": 3600,
+  "tune_model_seconds": 2100,
+  "refit_model_seconds": 2400,
+  "final_reserve_seconds": 4200,
+  "batch_users": 32,
+  "negatives": 256,
+  "monitor_users": 2048,
+  "boost_chunk": 200,
+  "boost_max_trees": 1600,
+  "boost_patience": 2,
+  "learning_rate": 0.05,
+  "graph_neighbors": 128,
+  "graph_block_size": 128,
+  "als": {"factors": 32, "iterations": 20, "regularization": 0.1, "alpha": 20.0},
+  "models": ["catboost_d6", "catboost_d8", "xgboost_d6", "sasrec_id", "sasrec_metadata_audio"],
+  "sasrec": {
+    "dimension": 64, "blocks": 2, "heads": 2, "max_length": 100,
+    "dropout": 0.2, "id_dropout": 0.1, "batch_size": 32,
+    "learning_rate": 0.001, "weight_decay": 0.0001,
+    "max_epochs": 30, "patience": 3, "ce_chunk": 256, "amp_init_scale": 4096.0
+  },
+  "blend_weights": [0.25, 0.5, 0.75],
+  "data_sha256": {
+    "train.csv": "9f01e823ee882415f1870378526525c41e3070e9be7335f1d6c37802294e5f97",
+    "test.csv": "adbceef0f1dbf8ee7f8d7647cd1b970c9bf4866e4dcaa1a8cfc4e43e80f89c1f",
+    "item_features.parquet": "d9767546f7c4bda1ecbcd53571b57cd0aab836ee34e558a1ac24041b51d5398c",
+    "sample_submission.csv": "4127622017849a600173dc53981557b758ebb151b9bee497a3cadc5050fb5f1d"
+  }
+}
